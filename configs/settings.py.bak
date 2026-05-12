@@ -1,0 +1,225 @@
+from pydantic_settings import BaseSettings
+from pathlib import Path
+
+class Settings(BaseSettings):
+    # LLM PROVIDERS
+    TOKENMIX_API_KEY: str = ""
+    TOKENMIX_BASE_URL: str = "https://api.tokenmix.ai/v1"
+    GROQ_API_KEY: str = ""
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GEMINI_KEY_1: str = ""
+    GEMINI_KEY_2: str = ""
+    GEMINI_KEY_3: str = ""
+    GEMINI_BASE_URL: str = "https://generativelanguage.googleapis.com/v1beta"
+
+    # AGENT MODELS
+    RESEARCHER_MODEL: str = "gpt-oss-120b"
+    RESEARCHER_PROVIDER: str = "groq"
+    RESEARCHER_THINKING: str = "high"
+    RESEARCHER_MAX_TOKENS: int = 2000
+    AUDITOR_MODEL: str = "gpt-oss-120b"
+    AUDITOR_PROVIDER: str = "groq"
+    AUDITOR_THINKING: str = "high"
+    AUDITOR_MAX_TOKENS: int = 1500
+    EVOLVER_MODEL: str = "qwen3-32b"
+    EVOLVER_PROVIDER: str = "groq"
+    EVOLVER_THINKING: bool = True
+    EVOLVER_MAX_TOKENS: int = 1000
+    MEMORY_MODEL: str = "gemini-3-flash-preview"
+    MEMORY_PROVIDER: str = "gemini_1"
+    MEMORY_THINKING: bool = False
+    MEMORY_MAX_TOKENS: int = 400
+    SIGNAL_MODEL: str = "gemini-3-flash-preview"
+    SIGNAL_PROVIDER: str = "gemini_2"
+    SIGNAL_THINKING: bool = False
+    SIGNAL_MAX_TOKENS: int = 300
+    REGIME_MODEL: str = "gemini-3-flash-preview"
+    REGIME_PROVIDER: str = "gemini_3"
+    REGIME_THINKING: bool = False
+    REGIME_MAX_TOKENS: int = 200
+    OVERFLOW_CRITICAL_MODEL: str = "deepseek-v4-pro"
+    OVERFLOW_STANDARD_MODEL: str = "deepseek-v4-flash"
+    OVERFLOW_PROVIDER: str = "tokenmix"
+
+    # MT5 BRIDGE
+    MT5_OTC_BRIDGE_HOST: str = "localhost"
+    MT5_OTC_BRIDGE_PORT: int = 5555
+    MT5_OTC_LOGIN: str = ""
+    MT5_OTC_PASSWORD: str = ""
+    MT5_OTC_SERVER: str = ""
+    MT5_REAL_BRIDGE_HOST: str = "localhost"
+    MT5_REAL_BRIDGE_PORT: int = 5556
+    MT5_REAL_LOGIN: str = ""
+    MT5_REAL_PASSWORD: str = ""
+    MT5_REAL_SERVER: str = ""
+
+    # DATA FEEDS
+    TWELVEDATA_API_KEY: str = ""
+    NEWS_SCRAPE_URL: str = "https://www.forexfactory.com/calendar"
+    STALE_DATA_TIMEOUT: int = 30
+
+    # TIMEZONE
+    SYSTEM_TIMEZONE: str = "UTC"
+    OPERATOR_TIMEZONE: str = "Africa/Kampala"
+
+    # SESSIONS
+    SESSION_ASIAN_START: str = "23:00"
+    SESSION_ASIAN_END: str = "08:00"
+    SESSION_LONDON_START: str = "07:00"
+    SESSION_LONDON_END: str = "16:00"
+    SESSION_NY_START: str = "12:00"
+    SESSION_NY_END: str = "21:00"
+    OVERLAP_CONFLUENCE_MIN: int = 4
+
+    # ALERTS
+    TELEGRAM_BOT_TOKEN: str = ""
+    TELEGRAM_ALLOWED_USER_IDS: str = ""
+    TELEGRAM_INLINE_KEYBOARD: bool = True
+    PRESIGNAL_WARNING_SECONDS: int = 30
+
+    # DASHBOARD
+    DASHBOARD_USERNAME: str = ""
+    DASHBOARD_PASSWORD: str = ""
+    DASHBOARD_PORT: int = 8000
+    WEBSOCKET_PORT: int = 8001
+
+    # POCKET MANAGER
+    PM_POLL_INTERVAL: int = 60
+    PM_DD_ALERT_THRESHOLD: float = 0.80
+    PM_COOLDOWN_MINUTES: int = 30
+
+    # STREAM CONTROL
+    STREAM_FOREX_ENABLED: bool = True
+    STREAM_BINARY_ENABLED: bool = True
+    STREAM_DAY_ENABLED: bool = True
+    STREAM_SWING_ENABLED: bool = True
+    STREAM_BINARY_5M_ENABLED: bool = True
+    STREAM_BINARY_10M_ENABLED: bool = True
+
+    # BINARY RAPID FIRE
+    BINARY_RAPID_FIRE: bool = True
+    BINARY_STRATEGY_ALIGNMENT: bool = False
+    BINARY_MAX_DAILY_SIGNALS: int = 0
+    BINARY_CONFLICT_RESOLUTION: str = "highest_confidence"
+
+    # SIGNAL EXPIRY
+    SIGNAL_EXPIRY_M15: int = 15
+    SIGNAL_EXPIRY_H1: int = 60
+    SIGNAL_EXPIRY_H4: int = 240
+    SIGNAL_EXPIRY_D1: int = 1440
+
+    # SYSTEM
+    SEED: int = 42
+    DATA_RAW_PATH: str = "/root/qeslab/data/raw"
+    DATA_RESAMPLED_PATH: str = "/root/qeslab/data/resampled"
+    VAULT_DB_PATH: str = "/root/qeslab/vault/strategies.db"
+    MEMORY_DB_PATH: str = "/root/qeslab/memory/mistake_memory.db"
+    LOG_PATH: str = "/root/qeslab/logs"
+
+    # RISK ENGINE
+    MAX_PORTFOLIO_HEAT_FOREX: float = 0.06
+    MAX_PORTFOLIO_HEAT_BINARY: float = 0.04
+    KELLY_FRACTION: float = 0.25
+    FOREX_DAILY_LOSS_HALT: float = 0.05
+    FOREX_WEEKLY_CIRCUIT_BREAKER: float = 0.05
+    BINARY_DAILY_LOSS_HALT: float = 0.03
+    MAX_RISK_PER_TRADE: float = 0.02
+    NEWS_BLACKOUT_MINUTES: int = 15
+
+    # PROP FIRM
+    PROP_PHASE1_TARGET: float = 0.10
+    PROP_PHASE2_TARGET: float = 0.05
+    PROP_MAX_DAILY_DD: float = 0.05
+    PROP_MAX_TOTAL_DD: float = 0.10
+    PROP_MAX_DAILY_DD_BUFFER: float = 0.045
+    PROP_MAX_TOTAL_DD_BUFFER: float = 0.08
+    PROP_MAX_RISK_PER_TRADE: float = 0.02
+    PROP_MAX_DAILY_GAIN: float = 0.03
+    PROP_MIN_TRADING_DAYS: int = 4
+    PROP_NO_WEEKEND_HOLDS: bool = True
+    PROP_MAX_CONSECUTIVE_LOSSES: int = 6
+    PROP_COOLDOWN_MINUTES: int = 30
+
+    # FOREX PASS CRITERIA
+    FOREX_MIN_WIN_RATE: float = 0.50
+    FOREX_MIN_SHARPE: float = 1.3
+    FOREX_MIN_DEFLATED_SHARPE: float = 1.1
+    FOREX_MIN_PROFIT_FACTOR: float = 1.6
+    FOREX_TARGET_PROFIT_FACTOR: float = 2.0
+    FOREX_MAX_DD: float = 0.08
+    FOREX_MIN_TRADES: int = 200
+    FOREX_MIN_RR: float = 1.5
+    FOREX_MIN_RECOVERY_FACTOR: float = 2.0
+    FOREX_PVALUE_THRESHOLD: float = 0.05
+    FOREX_MAX_INSTRUMENT_CONCENTRATION: float = 0.40
+    FOREX_MAX_CONSECUTIVE_LOSSES: int = 6
+    FOREX_OOS_TOLERANCE: float = 0.05
+
+    # BINARY PASS CRITERIA
+    BINARY_PAYOUT: float = 0.89
+    BINARY_BREAKEVEN_WR: float = 0.529
+    BINARY_5M_MIN_WIN_RATE: float = 0.62
+    BINARY_10M_MIN_WIN_RATE: float = 0.60
+    BINARY_MIN_SHARPE: float = 1.4
+    BINARY_MIN_PROFIT_FACTOR: float = 1.34
+    BINARY_MAX_DD: float = 0.10
+    BINARY_MIN_TRADES: int = 500
+    BINARY_MIN_EV: float = 0.08
+    BINARY_MONTE_CARLO_RUNS: int = 1000
+    BINARY_PVALUE_THRESHOLD: float = 0.05
+    BINARY_OOS_TOLERANCE: float = 0.03
+    BINARY_MAX_CONSECUTIVE_LOSSES: int = 8
+
+    # BACKTESTING
+    BACKTEST_TRAIN_RATIO: float = 0.70
+    BACKTEST_MONTE_CARLO_RUNS: int = 1000
+    BACKTEST_WALK_FORWARD_WINDOWS: int = 4
+    WALK_FORWARD_INCREMENT_MONTHS: int = 3
+    BACKTEST_MIN_YEARS: int = 5
+    STRESS_TEST_ENABLED: bool = True
+    CHECKPOINT_INTERVAL_MINUTES: int = 10
+    CACHE_HIT_TARGET: float = 0.90
+
+    # SPREADS
+    SPREAD_EURUSD: float = 0.8
+    SPREAD_GBPUSD: float = 1.0
+    SPREAD_USDJPY: float = 0.8
+    SPREAD_AUDUSD: float = 1.0
+    SPREAD_USDCAD: float = 1.2
+    SPREAD_USDCHF: float = 1.2
+    SPREAD_NZDUSD: float = 1.3
+    SPREAD_EURJPY: float = 1.2
+    SPREAD_GBPJPY: float = 1.8
+    SPREAD_AUDJPY: float = 1.4
+    SPREAD_CADJPY: float = 1.6
+    SPREAD_CHFJPY: float = 1.6
+    SPREAD_NZDJPY: float = 1.8
+
+    # EVOLVER
+    EVOLVER_MAX_GENERATIONS: int = 5
+    EVOLVER_MAX_ITERATIONS: int = 10
+    EVOLVER_MIN_IMPROVEMENT: float = 0.02
+    EVOLVER_SIMILARITY_THRESHOLD: float = 0.85
+    EVOLVER_SHARPE_DELTA_MIN: float = 0.05
+
+    # BUDGET
+    MONTHLY_BUDGET_USD: float = 5.00
+    BUDGET_ALERT_THRESHOLD: float = 3.50
+    BUDGET_HARD_STOP: float = 5.00
+    BUDGET_DOWNGRADE_THRESHOLD: float = 4.00
+    BUDGET_DOWNGRADE_MODEL: str = "deepseek-v4-flash"
+
+    # COLD START
+    COLD_START_MIN_STRATEGIES: int = 5
+    COLD_START_PROGRESS_ENABLED: bool = True
+
+    class Config:
+        env_file = "/root/qeslab/.env"
+        env_file_encoding = "utf-8"
+        extra = "ignore"
+
+settings = Settings()
+
+    # Session overlaps
+    OVERLAP_LONDON_NY_START: str = "13:00"
+    OVERLAP_LONDON_NY_END: str = "16:00"

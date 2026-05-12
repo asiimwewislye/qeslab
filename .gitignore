@@ -1,0 +1,11 @@
+.mt5_otc/
+.mt5_otc32/
+.mt5_real/
+.venv/
+data/
+logs/
+memory/*.db
+vault/*.db
+*.exe
+*.dll
+*.mzz
