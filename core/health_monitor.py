@@ -63,7 +63,7 @@ class HealthMonitor:
 
     def _check_ports(self) -> dict:
         ports = {
-            "MT5 RPC": 18812,
+            "MT5 RPC": 5551,
             "Dashboard": 8000,
             "WebSocket": 8001,
         }

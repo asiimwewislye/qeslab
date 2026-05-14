@@ -1,10 +1,9 @@
 import asyncio
-from core.mt5_bridge import mt5_bridge
+from core.mt5_bridge import real_bridge, otc_bridge
 from agents.signal_engine import signal_engine
 from agents.binary_signal_eng import binary_signal_engine
 from core.strategy_vault import strategy_vault
-from signals.telegram_bot import bot
-from signals.formatter import format_forex, format_binary
+from configs.settings import settings
 from loguru import logger
 
 class Orchestrator:
@@ -17,32 +16,34 @@ class Orchestrator:
         self.active_binary_strats = strategy_vault.get_active_strategies("BINARY")
 
     async def handle_tick(self, msg, stream_type):
-        pair = msg.get('symbol')
-        price = msg.get('bid')
-        
+        pair   = msg.get("symbol")
+        price  = msg.get("bid")
+        spread = msg.get("spread", 0.0)
+        broker = "REAL" if stream_type == "REAL" else "OTC"
+
+        if spread > settings.get_spread(pair, broker):
+            logger.warning(f"{stream_type} | {pair} | spread {spread} exceeds limit — skipped")
+            return
+
         if stream_type == "REAL":
-            # Forex Stream
             signal = signal_engine.process_live_data(pair, "H1", price, {"risk": 0.02})
             if signal:
-                text = format_forex(signal)
-                logger.info(f"FOREX SIGNAL: {pair}")
-                # Future: bot.send_signal(text)
-                
+                logger.info(f"FOREX SIGNAL: {pair} | Spread: {spread}")
         elif stream_type == "OTC":
-            # Binary Stream (Rapid Fire)
             signals = binary_signal_engine.process_tick(pair, price, self.active_binary_strats)
             for sig in signals:
-                text = format_binary(sig)
-                logger.info(f"BINARY SIGNAL: {pair} {sig['direction']}")
+                logger.info(f"BINARY SIGNAL: {pair} | {sig['direction']} | Spread: {spread}")
 
     async def run_forever(self):
         logger.info("QESLAB Orchestrator Starting...")
         self.refresh_vault()
-        
-        tasks = [
-            mt5_bridge.listen_otc(self.handle_tick),
-            mt5_bridge.listen_real(self.handle_tick)
-        ]
-        await asyncio.gather(*tasks)
+        if not real_bridge.connect():
+            logger.error("REAL bridge connect failed")
+        if not otc_bridge.connect():
+            logger.error("OTC bridge connect failed")
+        await asyncio.gather(
+            real_bridge.listen_real(self.handle_tick),
+            otc_bridge.listen_otc(self.handle_tick)
+        )
 
 orchestrator = Orchestrator()

@@ -60,7 +60,7 @@ class QESTelegramBot:
             BotCommand("performance", "Today's stats"),
             BotCommand("dd", "Drawdown status"),
         ]
-        self.app.bot.set_my_commands(commands)
+        
 
     # ── AUTH ──────────────────────────────────────────────────────
     def _is_allowed(self, user_id: int) -> bool:

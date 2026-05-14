@@ -41,3 +41,6 @@ class StrategyVault:
             )
 
 strategy_vault = StrategyVault()
+
+# Singleton instance for Orchestrator
+strategy_vault = StrategyVault()

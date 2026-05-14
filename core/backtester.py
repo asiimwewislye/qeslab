@@ -1,5 +1,5 @@
 """
-QES Forex Backtester — Production
+Forex Backtester — Production
 Walk-forward, OOS validation, Monte Carlo, stress tests, checkpointing.
 """
 import numpy as np
@@ -29,8 +29,8 @@ class ForexBacktester:
 
     # ── CORE RUN ─────────────────────────────────────
     def run(self, df: pd.DataFrame, entries: pd.Series,
-            exits: pd.Series, pair: str) -> dict:
-        spread_pips = getattr(settings, f"SPREAD_{pair.upper()}", 1.0)
+            exits: pd.Series, pair: str, broker: str = "REAL") -> dict:
+        spread_pips = settings.get_spread(pair, broker)
         slippage = (self.slippage_pips + spread_pips) / 10_000
 
         pf = vbt.Portfolio.from_signals(
@@ -42,7 +42,7 @@ class ForexBacktester:
 
     # ── WALK-FORWARD ─────────────────────────────────
     def walk_forward(self, df: pd.DataFrame, entries: pd.Series,
-                     exits: pd.Series, pair: str) -> dict:
+                     exits: pd.Series, pair: str, broker: str = "REAL") -> dict:
         total_bars = len(df)
         window_bars = total_bars // (self.n_windows + 1)
         oos_results = []
@@ -62,7 +62,7 @@ class ForexBacktester:
             if oos_e.sum() == 0:
                 continue
 
-            spread_pips = getattr(settings, f"SPREAD_{pair.upper()}", 1.0)
+            spread_pips = settings.get_spread(pair, broker)
             slippage = (self.slippage_pips + spread_pips) / 10_000
 
             pf = vbt.Portfolio.from_signals(
@@ -75,7 +75,6 @@ class ForexBacktester:
         if not oos_results:
             return {"error": "no trades in any window"}
 
-        # Filter out error dicts
         clean = [r for r in oos_results if "error" not in r]
         if not clean:
             return {"error": "all windows errored", "windows_tested": len(oos_results)}
@@ -95,11 +94,9 @@ class ForexBacktester:
 
     # ── MONTE CARLO ──────────────────────────────────
     def monte_carlo(self, trades_df: pd.DataFrame) -> dict:
-        """Monte Carlo on trade PnL from trades records."""
         if trades_df is None or trades_df.empty:
             return {"error": "no trades"}
 
-        # Try to get PnL column - vbt 1.0 uses 'PnL' in records
         if "PnL" in trades_df.columns:
             pnl_vals = trades_df["PnL"].dropna().values
         elif "Return" in trades_df.columns:
@@ -133,7 +130,7 @@ class ForexBacktester:
 
     # ── STRESS TEST ──────────────────────────────────
     def stress_test(self, df: pd.DataFrame, entries: pd.Series,
-                    exits: pd.Series, pair: str) -> dict:
+                    exits: pd.Series, pair: str, broker: str = "REAL") -> dict:
         stress_periods = {
             "2008_crisis": ("2008-09-01", "2008-11-30"),
             "covid_crash": ("2020-02-15", "2020-04-15"),
@@ -149,7 +146,7 @@ class ForexBacktester:
             if pe.sum() == 0:
                 results[name] = "no_trades"
                 continue
-            spread_pips = getattr(settings, f"SPREAD_{pair.upper()}", 1.0)
+            spread_pips = settings.get_spread(pair, broker)
             slippage = (self.slippage_pips + spread_pips) / 10_000
             pf = vbt.Portfolio.from_signals(
                 close=df["close"][mask], entries=pe, exits=exits[mask],
@@ -161,7 +158,6 @@ class ForexBacktester:
 
     # ── METRICS ──────────────────────────────────────
     def _metrics(self, pf) -> dict:
-        """Extract metrics safely for vbt 1.0."""
         try:
             n_trades = len(pf.trades.records) if hasattr(pf.trades, 'records') else 0
             if n_trades == 0:
@@ -194,14 +190,13 @@ class ForexBacktester:
 
     # ── FULL VALIDATION ──────────────────────────────
     def validate_strategy(self, df: pd.DataFrame, entries: pd.Series,
-                          exits: pd.Series, pair: str) -> dict:
-        logger.info(f"Validating {pair} | {len(df)} bars | {int(entries.sum())} signals")
+                          exits: pd.Series, pair: str, broker: str = "REAL") -> dict:
+        logger.info(f"Validating {pair} | broker={broker} | {len(df)} bars | {int(entries.sum())} signals")
 
-        single = self.run(df, entries, exits, pair)
-        wf = self.walk_forward(df, entries, exits, pair)
+        single = self.run(df, entries, exits, pair, broker)
+        wf = self.walk_forward(df, entries, exits, pair, broker)
 
-        # Get trades for MC
-        spread_pips = getattr(settings, f"SPREAD_{pair.upper()}", 1.0)
+        spread_pips = settings.get_spread(pair, broker)
         slippage = (self.slippage_pips + spread_pips) / 10_000
         pf = vbt.Portfolio.from_signals(
             close=df["close"], entries=entries, exits=exits,
@@ -209,8 +204,7 @@ class ForexBacktester:
             freq="1h", init_cash=10_000, cash_sharing=True,
         )
         mc = self.monte_carlo(pf.trades.records)
-
-        stress = self.stress_test(df, entries, exits, pair)
+        stress = self.stress_test(df, entries, exits, pair, broker)
 
         sr = single
         passed = (
@@ -223,6 +217,7 @@ class ForexBacktester:
 
         return {
             "pair": pair,
+            "broker": broker,
             "single_run": single,
             "walk_forward": wf,
             "monte_carlo": mc,
