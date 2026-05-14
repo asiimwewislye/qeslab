@@ -1,12 +1,19 @@
-.mt5_otc/
-.mt5_otc32/
-.mt5_real/
+# Directories to ignore
+prefixes/
 .venv/
 data/
 logs/
-memory/*.db
-vault/*.db
-*.exe
-*.dll
-*.mzz
-prefixes/
+memory/
+vault/
+__pycache__/
+*.pyc
+.mt5*/
+
+# Bloat
+*.tmp
+*.log
+*.sqlite
+*.db
+
+# Configs
+.env
